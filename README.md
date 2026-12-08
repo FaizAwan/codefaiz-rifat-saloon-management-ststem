@@ -1,2 +1,5 @@
-# codefaiz-rifat-saloon-management-ststem
-saloon management ststem by Rifat Hafeez
+# saloon management ststem
+
+Built by **Rifat Hafeez** with CodeFaiz Studio.
+
+Live website: https://smartestdeveloper.tech/rifat/saloon-management-ststem/

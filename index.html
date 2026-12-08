@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LuxeSalon — Salon Management System</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">✂️</div>
+        <div>
+          <h1>LuxeSalon</h1>
+          <span>Management System</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="dashboard">
+          <span class="nav-icon">📊</span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="appointments">
+          <span class="nav-icon">📅</span>
+          <span>Appointments</span>
+        </button>
+        <button class="nav-item" data-tab="clients">
+          <span class="nav-icon">👥</span>
+          <span>Clients</span>
+        </button>
+        <button class="nav-item" data-tab="services">
+          <span class="nav-icon">💆‍♀️</span>
+          <span>Services</span>
+        </button>
+        <button class="nav-item" data-tab="staff">
+          <span class="nav-icon">💇‍♂️</span>
+          <span>Staff</span>
+        </button>
+        <button class="nav-item" data-tab="billing">
+          <span class="nav-icon">🧾</span>
+          <span>Billing</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-outline btn-sm" id="resetDataBtn" title="Restore default demo data">
+          ↻ Reset Demo Data
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+          <h2 id="pageTitle">Dashboard</h2>
+        </div>
+        <div class="topbar-right">
+          <span class="date-badge" id="currentDate"></span>
+          <button class="btn btn-primary" id="quickBookBtn">+ New Appointment</button>
+        </div>
+      </header>
+
+      <!-- Dashboard Tab -->
+      <section class="tab-content active" id="tab-dashboard">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-purple">📅</div>
+            <div class="kpi-info">
+              <span class="kpi-label">Today's Appointments</span>
+              <h3 class="kpi-value" id="kpiTodayAppts">0</h3>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-blue">👥</div>
+            <div class="kpi-info">
+              <span class="kpi-label">Total Clients</span>
+              <h3 class="kpi-value" id="kpiTotalClients">0</h3>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-green">💇‍♀️</div>
+            <div class="kpi-info">
+              <span class="kpi-label">Available Staff</span>
+              <h3 class="kpi-value" id="kpiAvailableStaff">0</h3>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-gold">💰</div>
+            <div class="kpi-info">
+              <span class="kpi-label">Total Revenue</span>
+              <h3 class="kpi-value" id="kpiRevenue">$0</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Upcoming Appointments</h3>
+              <button class="btn btn-text" onclick="switchTab('appointments')">View All →</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Client</th>
+                    <th>Service</th>
+                    <th>Stylist</th>
+                    <th>Date & Time</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardApptsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Staff Status</h3>
+              <button class="btn btn-text" onclick="switchTab('staff')">Manage →</button>
+            </div>
+            <div class="staff-status-list" id="dashboardStaffList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Appointments Tab -->
+      <section class="tab-content" id="tab-appointments">
+        <div class="toolbar">
+          <div class="search-box">
+            <input type="text" id="apptSearch" placeholder="Search client, service, or stylist..." />
+          </div>
+          <div class="filter-group">
+            <select id="apptStatusFilter">
+              <option value="all">All Statuses</option>
+              <option value="Scheduled">Scheduled</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <button class="btn btn-primary" onclick="openApptModal()">+ Book Appointment</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Client</th>
+                  <th>Service</th>
+                  <th>Stylist</th>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="appointmentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Clients Tab -->
+      <section class="tab-content" id="tab-clients">
+        <div class="toolbar">
+          <div class="search-box">
+            <input type="text" id="clientSearch" placeholder="Search clients by name or phone..." />
+          </div>
+          <button class="btn btn-primary" onclick="openClientModal()">+ Add Client</button>
+        </div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Email</th>
+                  <th>Notes / Preferences</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="clientsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Services Tab -->
+      <section class="tab-content" id="tab-services">
+        <div class="toolbar">
+          <div class="search-box">
+            <input type="text" id="serviceSearch" placeholder="Search services..." />
+          </div>
+          <button class="btn btn-primary" onclick="openServiceModal()">+ Add Service</button>
+        </div>
+
+        <div class="services-grid" id="servicesGrid"></div>
+      </section>
+
+      <!-- Staff Tab -->
+      <section class="tab-content" id="tab-staff">
+        <div class="toolbar">
+          <div class="search-box">
+            <input type="text" id="staffSearch" placeholder="Search staff by name or specialty..." />
+          </div>
+          <button class="btn btn-primary" onclick="openStaffModal()">+ Add Staff</button>
+        </div>
+
+        <div class="staff-grid" id="staffGrid"></div>
+      </section>
+
+      <!-- Billing Tab -->
+      <section class="tab-content" id="tab-billing">
+        <div class="toolbar">
+          <h3>Completed Invoices & Revenue</h3>
+          <div class="revenue-summary">
+            Total Collected: <strong id="billingTotalRevenue">$0.00</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Invoice #</th>
+                  <th>Date</th>
+                  <th>Client</th>
+                  <th>Service</th>
+                  <th>Stylist</th>
+                  <th>Amount</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="billingTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Appointment Modal -->
+  <div class="modal-overlay" id="apptModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="apptModalTitle">Book Appointment</h3>
+        <button class="close-btn" onclick="closeModal('apptModal')">&times;</button>
+      </div>
+      <form id="apptForm" class="modal-body">
+        <input type="hidden" id="apptId" />
+        <div class="form-group">
+          <label for="apptClient">Client *</label>
+          <select id="apptClient" required></select>
+        </div>
+        <div class="form-group">
+          <label for="apptService">Service *</label>
+          <select id="apptService" required></select>
+        </div>
+        <div class="form-group">
+          <label for="apptStaff">Stylist *</label>
+          <select id="apptStaff" required></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="apptDate">Date *</label>
+            <input type="date" id="apptDate" required />
+          </div>
+          <div class="form-group">
+            <label for="apptTime">Time *</label>
+            <input type="time" id="apptTime" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="apptNotes">Notes</label>
+          <textarea id="apptNotes" rows="2" placeholder="Optional styling notes..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('apptModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Appointment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Client Modal -->
+  <div class="modal-overlay" id="clientModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="clientModalTitle">Add Client</h3>
+        <button class="close-btn" onclick="closeModal('clientModal')">&times;</button>
+      </div>
+      <form id="clientForm" class="modal-body">
+        <input type="hidden" id="clientId" />
+        <div class="form-group">
+          <label for="clientName">Full Name *</label>
+          <input type="text" id="clientName" required placeholder="e.g. Sarah Jenkins" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="clientPhone">Phone *</label>
+            <input type="tel" id="clientPhone" required placeholder="e.g. 555-0192" />
+          </div>
+          <div class="form-group">
+            <label for="clientEmail">Email</label>
+            <input type="email" id="clientEmail" placeholder="sarah@example.com" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="clientNotes">Preferences / Notes</label>
+          <textarea id="clientNotes" rows="2" placeholder="Allergies, preferred stylist, etc."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('clientModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Client</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Service Modal -->
+  <div class="modal-overlay" id="serviceModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="serviceModalTitle">Add Service</h3>
+        <button class="close-btn" onclick="closeModal('serviceModal')">&times;</button>
+      </div>
+      <form id="serviceForm" class="modal-body">
+        <input type="hidden" id="serviceId" />
+        <div class="form-group">
+          <label for="serviceName">Service Name *</label>
+          <input type="text" id="serviceName" required placeholder="e.g. Signature Haircut" />
+        </div>
+        <div class="form-group">
+          <label for="serviceCategory">Category *</label>
+          <select id="serviceCategory" required>
+            <option value="Hair">Hair</option>
+            <option value="Skin & Facial">Skin & Facial</option>
+            <option value="Nails">Nails</option>
+            <option value="Makeup">Makeup</option>
+            <option value="Spa & Massage">Spa & Massage</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="serviceDuration">Duration (mins) *</label>
+            <input type="number" id="serviceDuration" required min="5" step="5" value="45" />
+          </div>
+          <div class="form-group">
+            <label for="servicePrice">Price ($) *</label>
+            <input type="number" id="servicePrice" required min="1" step="0.01" value="50" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('serviceModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Service</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Staff Modal -->
+  <div class="modal-overlay" id="staffModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="staffModalTitle">Add Staff Member</h3>
+        <button class="close-btn" onclick="closeModal('staffModal')">&times;</button>
+      </div>
+      <form id="staffForm" class="modal-body">
+        <input type="hidden" id="staffId" />
+        <div class="form-group">
+          <label for="staffName">Full Name *</label>
+          <input type="text" id="staffName" required placeholder="e.g. Elena Rostova" />
+        </div>
+        <div class="form-group">
+          <label for="staffRole">Role / Specialty *</label>
+          <input type="text" id="staffRole" required placeholder="e.g. Senior Hair Stylist" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="staffPhone">Phone *</label>
+            <input type="tel" id="staffPhone" required placeholder="555-0144" />
+          </div>
+          <div class="form-group">
+            <label for="staffStatus">Status *</label>
+            <select id="staffStatus" required>
+              <option value="Available">Available</option>
+              <option value="Busy">Busy</option>
+              <option value="Off Duty">Off Duty</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('staffModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Staff</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div class="modal-overlay" id="receiptModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>Invoice Receipt</h3>
+        <button class="close-btn" onclick="closeModal('receiptModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="receiptBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('receiptModal')">Close</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Print</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
